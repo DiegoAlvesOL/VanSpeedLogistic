@@ -109,5 +109,4 @@ public class OperatorController : Controller
         // e garante que o TempData["SuccessMessage"] seja exibido na página correta.
         return RedirectToAction(nameof(Index)); // Equivalente a RedirectToAction("Index")
     }
-    
 }
