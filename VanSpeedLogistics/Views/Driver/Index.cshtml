@@ -1,0 +1,102 @@
+@model IEnumerable<VanSpeedLogistics.Models.ApplicationUser>
+
+@{
+    ViewData["Title"] = "Driver Management";
+}
+
+<div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+    
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">Driver Management</h1>
+        <p class="mt-2 text-sm text-gray-600">Administrative control of fleet personnel and system access.</p>
+    </div>
+
+    <!-- Top Cards Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+        
+        <!-- Card: Register -->
+        <div class="bg-white p-6 rounded-xl shadow-md border-l-4 border-[#9f1239] flex flex-col justify-between">
+            <div>
+                <h3 class="text-lg font-bold text-gray-800 mb-2">Register New Driver</h3>
+                <p class="text-sm text-gray-600 mb-4">Click here to add a new driver and assign their vehicle details.</p>
+            </div>
+            <a asp-controller="Account" asp-action="Register" class="w-full py-2 px-4 bg-[#9f1239] text-white rounded-lg font-semibold text-center hover:bg-[#7e0f2d] transition duration-200 flex items-center justify-center">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                Go to Registration
+            </a>
+        </div>
+
+        <!-- Card: Search -->
+        <div class="bg-white p-6 rounded-xl shadow-md border-l-4 border-gray-500">
+            <h3 class="text-lg font-bold text-gray-800 mb-2">Find Driver</h3>
+            <form asp-controller="Driver" asp-action="Index" method="get" class="flex flex-col gap-3">
+                <div>
+                    <label for="searchString" class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Name or Driver Code</label>
+                    <input type="text" name="searchString" id="searchString" value="@Context.Request.Query["searchString"]" placeholder="Ex: Peter or L04" class="mt-1 w-full p-2 border border-gray-300 rounded-lg focus:ring-[#9f1239] focus:border-[#9f1239]" />
+                </div>
+                <div class="flex gap-2">
+                    <!-- Botão com ícone de Lupa -->
+                    <button type="submit" class="flex-1 py-2 bg-gray-800 text-white rounded-lg font-semibold hover:bg-gray-900 transition flex items-center justify-center text-sm">
+                        <i class="ri-search-line mr-2"></i> Apply Filter
+                    </button>
+            
+                    <!-- Botão com ícone de Reset -->
+                    <a asp-action="Index" class="py-2 px-4 bg-gray-100 text-gray-700 rounded-lg font-semibold hover:bg-gray-200 transition flex items-center justify-center text-sm">
+                        <i class="ri-refresh-line mr-2"></i> Reset
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="bg-white shadow-xl rounded-xl overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Driver</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Code</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Vehicle</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    @foreach (var driver in Model)
+                    {
+                        <tr class="hover:bg-gray-50 transition duration-150">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                @if (driver.IsActive)
+                                {
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Inactive</span>
+                                }
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm font-medium text-gray-900">@driver.FullName</div>
+                                <div class="text-sm text-gray-500">@driver.Email</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                @(driver.DriverCode ?? "N/A")
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                @(driver.LicensePlate ?? "---")
+                            </td>
+                            
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <a asp-controller="Driver" asp-action="Manage" asp-route-id="@driver.Id" class="text-[#9f1239] hover:text-[#7e0f2d] font-bold">
+                                    Manage
+                                </a>
+                            </td>
+                            
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
