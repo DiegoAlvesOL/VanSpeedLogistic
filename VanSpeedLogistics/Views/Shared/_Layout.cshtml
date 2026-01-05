@@ -105,30 +105,25 @@
                     <div class="hidden md:block">
                         <div class="ml-10 flex items-baseline space-x-4">
                             
-                            @if (isOperator)
+                            @if (isOperator || isManager)
                             {
                                 <a asp-area="" asp-controller="Operator" asp-action="Index" 
                                    class="text-white hover:bg-rose-600 px-3 py-2 rounded-md text-sm font-medium transition duration-150">
                                     <i class="ri-truck-line mr-1"></i> Daily Log
                                 </a>
                             }
-                            
+    
                             @if (isManager)
                             {
                                 <a asp-area="" asp-controller="Manager" asp-action="Index" 
                                    class="text-white hover:bg-rose-600 px-3 py-2 rounded-md text-sm font-medium transition duration-150">
                                     <i class="ri-dashboard-line mr-1"></i> Dashboard
                                 </a>
-                                
+        
                                 <a asp-controller="Driver" asp-action="Index" 
                                    class="text-white hover:bg-rose-600 px-3 py-2 rounded-md text-sm font-medium transition duration-150">
                                     <i class="ri-team-line mr-1"></i> Driver Management
                                 </a>
-                                
-                                @* <a asp-area="" asp-controller="Account" asp-action="Register"  *@
-                                @*    class="text-white hover:bg-rose-600 px-3 py-2 rounded-md text-sm font-medium transition duration-150"> *@
-                                @*     <i class="ri-user-add-line mr-1"></i> New Driver *@
-                                @* </a> *@
                             }
                             
                         </div>

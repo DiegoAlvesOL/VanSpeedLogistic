@@ -183,4 +183,62 @@ public class DriverController : Controller
         TempData["ErrorMessage"] = "Error while attempting to reset the driver's password.";
         return RedirectToAction(nameof(Manage), new { id = driver.Id });
     }
+
+    /// <summary>
+    /// Action ToggleStatus: Inverte o status de atividade do motorista.
+    /// Caso seja um bloqueio, renomeia esse método vai alterar o DriverCode.
+    /// </summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ToggleStatus(string id)
+    {
+        if (string.IsNullOrEmpty(id))
+        {
+            return NotFound();
+        }
+        
+        // 1. Bus o motorista no banco via UserManager
+        var driver = await _userManager.FindByIdAsync(id);
+
+        if (driver == null)
+        {
+            return NotFound();
+        }
+        
+        // Invertendo o boolean IsActive
+
+        driver.IsActive = !driver.IsActive;
+        driver.UpdatedAt = DateTime.UtcNow;
+        
+        // 2. A Lógica só executa no momento do bloqueio.
+
+        if (!driver.IsActive)
+        {
+            // Captura da data atual para atualizar no DriverCode
+            string dateSuffix = DateTime.Now.ToString("yyyymmdd");
+            
+            // Renomeia o campo DriverCode para o formato DriverCode + INACTIVE - data atual (Ex: L04 -> L04-INACTIVE-20250105)
+            driver.DriverCode = $"{driver.DriverCode}-INACTIVE-{dateSuffix}";
+            
+            // Instrução de bloqueio 
+            // Measmo que o usuário esteja logado, o Identity invalidará o cookie do usuário logado.
+
+            await _userManager.UpdateSecurityStampAsync(driver);
+        }
+        
+        // 3. Persistencia dos dados no banco via Identity
+        var result = await _userManager.UpdateAsync(driver);
+
+        if (result.Succeeded)
+        {
+            string statusLabel = driver.IsActive ? "Active" : "Blocked";
+            TempData["SuccessMessage"] = $"Driver {driver.FullName} has been successfully {statusLabel}.";
+        }
+        else
+        {
+            TempData["ErrorMessage"] = "Error when attempting to change driver status.";
+        }
+        // Redireciona de volta para a tela de gestão do motorista
+        return RedirectToAction(nameof(Manage), new { id = driver.Id });
+    }
 }

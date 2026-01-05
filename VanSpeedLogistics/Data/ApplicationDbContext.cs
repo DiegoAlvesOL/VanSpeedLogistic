@@ -14,7 +14,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     {
     }
 
-    // Seu DbSet: Mapeia a classe DeliveryRecord para a tabela DeliveryRecords no MySQL.
+    // O DbSet mapeia a classe DeliveryRecord para a tabela DeliveryRecords no MySQL.
     public DbSet<DeliveryRecord> DeliveryRecords { get; set; } = default!;
 
     protected override void OnModelCreating(ModelBuilder builder)
