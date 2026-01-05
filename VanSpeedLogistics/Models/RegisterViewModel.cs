@@ -23,4 +23,11 @@ public class RegisterViewModel
     [Display(Name = "Confirm Password")]
     [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
     public string ConfirmPassword { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "The Driver's code is required")]
+    [Display(Name = "Drive Code (e.g. L04)")]
+    public string DriverCode { get; set; }
+    
+    [Display(Name = "Vehicle License Plate")]
+    public string? LicensePlate { get; set; }
 }

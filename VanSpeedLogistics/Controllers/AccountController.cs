@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using System.Globalization;
 using VanSpeedLogistics.Models;
 
 namespace VanSpeedLogistics.Controllers;
@@ -29,6 +30,23 @@ public class AccountController : Controller
     {
         if (ModelState.IsValid)
         {
+            var user = await _userManager.FindByEmailAsync(model.Email);
+            
+            // 1. Antes de fazer o login, busco o usuário pelo e-mail
+            // Aqui é verificado se ele existe e se o usuário está ativo
+            if (user != null)
+            {
+                // 2. Verificamos se o motorista está ativo no sistema.
+                // se o IsActive for falso o sistema irá retornar um erro.
+                if (!user.IsActive)
+                {
+                    ModelState.AddModelError(string.Empty, "Your account is deactivated. Please contact the administrator.");
+                    return View(model);
+                }
+            }
+            
+            // 3. Se o usuário estiver ativo (ou não existir, para não dar pista a hackers),
+            // procedemos com a verificação nativa de senha do SignInManager.
             var result = await _signInManager.PasswordSignInAsync(
                 model.Email,
                 model.Password,
@@ -72,13 +90,32 @@ public class AccountController : Controller
         // Validação: Verifica se todas as regras da RegisterViewModel foram atendidas.
         if (ModelState.IsValid)
         {
+            
+            // Ajuste na formatação dos dados capturados, a ideia é prvinir problemas de digitação que possam causar problemas.
+            var driverCodeUpper = model.DriverCode?.ToUpper().Trim() ?? string.Empty;
+            var emailLower = model.Email?.ToLower().Trim() ?? string.Empty;
+            var textInfo = CultureInfo.CurrentCulture.TextInfo;
+            var fullNameTitleCase = textInfo.ToTitleCase(model.FullName?.Trim().ToLower() ?? string.Empty);
+
+            bool codeExists = _userManager.Users.Any(u => u.DriverCode == driverCodeUpper);
+
+            if (codeExists)
+            {
+                ModelState.AddModelError("DriverCode", "This Driver Code is already assigned to another driver.");
+                return View(model);
+            }
+            
             //Mapeamento (ViewModel -> Entidade de Banco):
             var user = new ApplicationUser
             {
-                UserName = model.Email,
-                Email = model.Email,
-                FullName = model.FullName,
-                EmailConfirmed = true
+                UserName = emailLower,
+                Email = emailLower,
+                FullName = fullNameTitleCase,
+                EmailConfirmed = true,
+                DriverCode = driverCodeUpper,
+                LicensePlate = model.LicensePlate,
+                UpdatedAt = DateTime.UtcNow,
+                IsActive =  true,
             };
             
             
